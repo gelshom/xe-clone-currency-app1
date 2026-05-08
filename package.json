@@ -1,0 +1,19 @@
+{
+  "name": "clinic-checkin-system",
+  "version": "1.0.0",
+  "description": "Offline Digital Patient Check-in System for Rural Health Clinic",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "vue": "^3.3.4",
+    "@vueuse/core": "^10.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^4.4.0",
+    "vite": "^4.4.9"
+  }
+}

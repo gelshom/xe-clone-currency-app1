@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nyagatare Clinic Center - Patient Check-in System</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+/* Dark theme with red and gray color palette */
+:root {
+  --primary-red: #dc2626;
+  --dark-red: #991b1b;
+  --light-red: #ef4444;
+  --bg-dark: #1f2937;
+  --bg-darker: #111827;
+  --bg-light: #374151;
+  --text-primary: #f9fafb;
+  --text-secondary: #d1d5db;
+  --text-muted: #9ca3af;
+  --border-color: #4b5563;
+  --success-green: #10b981;
+  --warning-yellow: #f59e0b;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--bg-darker);
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Layout */
+.app-container {
+  display: flex;
+  height: 100vh;
+}
+
+/* Navigation Bar */
+.navbar {
+  background-color: var(--bg-dark);
+  border-bottom: 2px solid var(--primary-red);
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  height: 70px;
+}
+
+.navbar h1 {
+  color: var(--primary-red);
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.navbar .status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--success-green);
+  font-size: 0.9rem;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  background-color: var(--success-green);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Sidebar */
+.sidebar {
+  width: 250px;
+  background-color: var(--bg-dark);
+  border-right: 1px solid var(--border-color);
+  padding-top: 70px;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  overflow-y: auto;
+  transition: transform 0.3s ease;
+}
+
+.sidebar-menu {
+  list-style: none;
+  padding: 1rem 0;
+}
+
+.sidebar-menu li {
+  margin-bottom: 0.5rem;
+}
+
+.sidebar-menu a {
+  display: block;
+  padding: 0.75rem 1.5rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: all 0.3s ease;
+  border-left: 3px solid transparent;
+}
+
+.sidebar-menu a:hover,
+.sidebar-menu a.active {
+  background-color: var(--bg-light);
+  color: var(--primary-red);
+  border-left-color: var(--primary-red);
+}
+
+/* Main Content */
+.main-content {
+  flex: 1;
+  margin-left: 250px;
+  padding-top: 70px;
+  background-color: var(--bg-darker);
+  min-height: 100vh;
+}
+
+.content-wrapper {
+  padding: 2rem;
+}
+
+/* Cards */
+.card {
+  background-color: var(--bg-dark);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+.card-header {
+  border-bottom: 2px solid var(--primary-red);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.card-title {
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Forms */
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.form-input {
+  width: 100%;
+  padding: 0.75rem;
+  background-color: var(--bg-light);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 1rem;
+  transition: border-color 0.3s ease;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--primary-red);
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.2);
+}
+
+.form-select {
+  width: 100%;
+  padding: 0.75rem;
+  background-color: var(--bg-light);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 1rem;
+}
+
+/* Buttons */
+.btn {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+}
+
+.btn-primary {
+  background-color: var(--primary-red);
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: var(--dark-red);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(220, 38, 38, 0.3);
+}
+
+.btn-secondary {
+  background-color: var(--bg-light);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+  background-color: var(--border-color);
+}
+
+.btn-success {
+  background-color: var(--success-green);
+  color: white;
+}
+
+.btn-success:hover {
+  background-color: #059669;
+}
+
+.btn-warning {
+  background-color: var(--warning-yellow);
+  color: white;
+}
+
+.btn-warning:hover {
+  background-color: #d97706;
+}
+
+.btn-sm {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+
+/* Tables */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.table th,
+.table td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.table th {
+  background-color: var(--bg-light);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.table tbody tr:hover {
+  background-color: var(--bg-light);
+}
+
+/* Status badges */
+.status-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  display: inline-block;
+}
+
+.status-waiting {
+  background-color: var(--warning-yellow);
+  color: white;
+}
+
+.status-checked-in {
+  background-color: var(--success-green);
+  color: white;
+}
+
+.status-completed {
+  background-color: var(--bg-light);
+  color: var(--text-primary);
+}
+
+.status-scheduled {
+  background-color: var(--primary-red);
+  color: white;
+}
+
+/* Grid layout */
+.grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.grid-3 {
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  
+  .sidebar.active {
+    transform: translateX(0);
+  }
+  
+  .main-content {
+    margin-left: 0;
+  }
+  
+  .content-wrapper {
+    padding: 1rem;
+  }
+  
+  .navbar {
+    padding: 1rem;
+  }
+  
+  .navbar h1 {
+    font-size: 1.2rem;
+  }
+}
+
+/* Loading spinner */
+.loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--border-color);
+  border-radius: 50%;
+  border-top-color: var(--primary-red);
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Fade in animation */
+.fade-in {
+  animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="app-container">
+      <!-- Navigation Bar -->
+      <nav class="navbar">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+  <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative;">
+    <div style="width: 24px; height: 24px; background: #10b981; border-radius: 2px; position: relative;">
+      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 16px; height: 16px; background: white; border-radius: 1px;"></div>
+      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 4px; height: 16px; background: #10b981;"></div>
+      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 16px; height: 4px; background: #10b981;"></div>
+    </div>
+    <div style="position: absolute; top: 2px; left: 50%; transform: translateX(-50%); width: 20px; height: 10px; background: #fbbf24; border-radius: 10px 10px 0 0;"></div>
+  </div>
+  <h1 style="margin: 0;">Nyagatare Clinic Center</h1>
+</div>
+        <div class="status-indicator">
+          <div class="status-dot"></div>
+          <span>Offline Mode</span>
+        </div>
+      </nav>
+
+      <!-- Sidebar -->
+      <aside class="sidebar" :class="{ active: sidebarOpen }">
+        <ul class="sidebar-menu">
+          <li>
+            <a href="#" @click="currentView = 'dashboard'" :class="{ active: currentView === 'dashboard' }">
+              📊 Dashboard
+            </a>
+          </li>
+          <li>
+            <a href="#" @click="currentView = 'checkin'" :class="{ active: currentView === 'checkin' }">
+              ✅ Patient Check-in
+            </a>
+          </li>
+          <li>
+            <a href="#" @click="currentView = 'appointments'" :class="{ active: currentView === 'appointments' }">
+              📅 Appointments
+            </a>
+          </li>
+          <li>
+            <a href="#" @click="currentView = 'patients'" :class="{ active: currentView === 'patients' }">
+              👥 Patients
+            </a>
+          </li>
+          <li>
+            <a href="#" @click="currentView = 'analytics'" :class="{ active: currentView === 'analytics' }">
+              📈 Analytics
+            </a>
+          </li>
+        </ul>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <div class="content-wrapper">
+          <!-- Dashboard View -->
+          <div v-if="currentView === 'dashboard'" class="fade-in">
+            <h2>Check-in Dashboard</h2>
+            <div class="grid grid-3">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Today's Patients</h3>
+                </div>
+                <div style="font-size: 2rem; color: var(--primary-red); font-weight: bold;">
+                  {{ getTodayPatients().length }}
+                </div>
+                <p style="color: var(--text-muted);">Total check-ins today</p>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Waiting</h3>
+                </div>
+                <div style="font-size: 2rem; color: var(--warning-yellow); font-weight: bold;">
+                  {{ getWaitingPatients().length }}
+                </div>
+                <p style="color: var(--text-muted);">Patients waiting</p>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Completed</h3>
+                </div>
+                <div style="font-size: 2rem; color: var(--success-green); font-weight: bold;">
+                  {{ getCompletedPatients().length }}
+                </div>
+                <p style="color: var(--text-muted);">Completed today</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Recent Activity</h3>
+              </div>
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Patient Name</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="patient in getRecentPatients()" :key="patient.id">
+                    <td>{{ patient.name }}</td>
+                    <td>{{ patient.checkInTime }}</td>
+                    <td>
+                      <span :class="['status-badge', `status-${patient.status.toLowerCase().replace(' ', '-')}`]">
+                        {{ patient.status }}
+                      </span>
+                    </td>
+                    <td>
+                      <button @click="updatePatientStatus(patient.id)" class="btn btn-sm btn-primary">
+                        Update Status
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Patient Check-in View -->
+          <div v-if="currentView === 'checkin'" class="fade-in">
+            <h2>Patient Check-in</h2>
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">New Patient Registration</h3>
+              </div>
+              <form @submit.prevent="checkInPatient">
+                <div class="grid grid-2">
+                  <div class="form-group">
+                    <label class="form-label">First Name *</label>
+                    <input 
+                      v-model="newPatient.firstName" 
+                      type="text" 
+                      class="form-input" 
+                      required
+                      placeholder="Enter first name"
+                    >
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Last Name *</label>
+                    <input 
+                      v-model="newPatient.lastName" 
+                      type="text" 
+                      class="form-input" 
+                      required
+                      placeholder="Enter last name"
+                    >
+                  </div>
+                </div>
+                
+                <div class="grid grid-2">
+                  <div class="form-group">
+                    <label class="form-label">Date of Birth *</label>
+                    <input 
+                      v-model="newPatient.dob" 
+                      type="date" 
+                      class="form-input" 
+                      required
+                    >
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input 
+                      v-model="newPatient.phone" 
+                      type="tel" 
+                      class="form-input"
+                      placeholder="Enter phone number"
+                    >
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Reason for Visit *</label>
+                  <select v-model="newPatient.reason" class="form-select" required>
+                    <option value="">Select reason</option>
+                    <option value="General Check-up">General Check-up</option>
+                    <option value="Urgent Care">Urgent Care</option>
+                    <option value="Follow-up">Follow-up</option>
+                    <option value="Vaccination">Vaccination</option>
+                    <option value="Lab Work">Lab Work</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Additional Notes</label>
+                  <textarea 
+                    v-model="newPatient.notes" 
+                    class="form-input" 
+                    rows="3"
+                    placeholder="Enter any additional information"
+                  ></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">
+                    <input 
+                      v-model="newPatient.hasInsurance" 
+                      type="checkbox"
+                      style="margin-right: 0.5rem;"
+                    >
+                    Has Insurance
+                  </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                  Check In Patient
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Appointments View -->
+          <div v-if="currentView === 'appointments'" class="fade-in">
+            <h2>Appointments</h2>
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Scheduled Appointments</h3>
+              </div>
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Patient Name</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="appointment in appointments" :key="appointment.id">
+                    <td>{{ appointment.patientName }}</td>
+                    <td>{{ appointment.date }}</td>
+                    <td>{{ appointment.time }}</td>
+                    <td>{{ appointment.reason }}</td>
+                    <td>
+                      <span :class="['status-badge', `status-${appointment.status.toLowerCase().replace(' ', '-')}`]">
+                        {{ appointment.status }}
+                      </span>
+                    </td>
+                    <td>
+                      <button @click="completeAppointment(appointment.id)" class="btn btn-sm btn-success">
+                        Complete
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Patients View -->
+          <div v-if="currentView === 'patients'" class="fade-in">
+            <h2>Patient Records</h2>
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">All Patients</h3>
+              </div>
+              <div class="form-group">
+                <input 
+                  v-model="patientSearch" 
+                  type="text" 
+                  class="form-input" 
+                  placeholder="Search patients..."
+                >
+              </div>
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Date of Birth</th>
+                    <th>Phone</th>
+                    <th>Last Visit</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="patient in filteredPatients" :key="patient.id">
+                    <td>{{ patient.name }}</td>
+                    <td>{{ patient.dob }}</td>
+                    <td>{{ patient.phone || 'N/A' }}</td>
+                    <td>{{ patient.lastVisit || 'First visit' }}</td>
+                    <td>
+                      <button @click="viewPatientDetails(patient.id)" class="btn btn-sm btn-primary" style="margin-right: 0.5rem;">
+                        View Details
+                      </button>
+                      <button @click="printPatientForm(patient.id)" class="btn btn-sm btn-secondary">
+                        🖨️ Print
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Analytics View -->
+          <div v-if="currentView === 'analytics'" class="fade-in">
+            <h2>Analytics & Reports</h2>
+            <div class="grid grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Patient Demographics</h3>
+                </div>
+                <div style="padding: 1rem 0;">
+                  <p><strong>Total Patients:</strong> {{ patients.length }}</p>
+                  <p><strong>This Week:</strong> {{ getWeeklyPatients() }}</p>
+                  <p><strong>This Month:</strong> {{ getMonthlyPatients() }}</p>
+                  <p><strong>Average Wait Time:</strong> 15 minutes</p>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Visit Reasons</h3>
+                </div>
+                <div style="padding: 1rem 0;">
+                  <p v-for="(count, reason) in getVisitReasons()" :key="reason">
+                    <strong>{{ reason }}:</strong> {{ count }}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Data Export</h3>
+              </div>
+              <button @click="exportToCSV()" class="btn btn-primary">
+                📊 Export Patient Data to CSV
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          currentView: 'dashboard',
+          sidebarOpen: false,
+          patientSearch: '',
+          newPatient: {
+            firstName: '',
+            lastName: '',
+            dob: '',
+            phone: '',
+            reason: '',
+            notes: '',
+            hasInsurance: false
+          },
+          patients: [],
+          appointments: []
+        }
+      },
+      mounted() {
+        this.loadData();
+      },
+      watch: {
+        patients: {
+          handler() {
+            this.saveData();
+          },
+          deep: true
+        },
+        appointments: {
+          handler() {
+            this.saveData();
+          },
+          deep: true
+        }
+      },
+      computed: {
+        filteredPatients() {
+          if (!this.patientSearch) return this.patients;
+          return this.patients.filter(patient => 
+            patient.name.toLowerCase().includes(this.patientSearch.toLowerCase())
+          );
+        }
+      },
+      methods: {
+        checkInPatient() {
+          const patient = {
+            id: this.patients.length + 1,
+            name: `${this.newPatient.firstName} ${this.newPatient.lastName}`,
+            dob: this.newPatient.dob,
+            phone: this.newPatient.phone,
+            checkInTime: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+            status: 'Waiting',
+            reason: this.newPatient.reason,
+            notes: this.newPatient.notes,
+            hasInsurance: this.newPatient.hasInsurance,
+            lastVisit: new Date().toISOString().split('T')[0]
+          };
+          
+          this.patients.push(patient);
+          this.resetForm();
+          this.currentView = 'dashboard';
+        },
+        
+        resetForm() {
+          this.newPatient = {
+            firstName: '',
+            lastName: '',
+            dob: '',
+            phone: '',
+            reason: '',
+            notes: '',
+            hasInsurance: false
+          };
+        },
+        
+        updatePatientStatus(patientId) {
+          const patient = this.patients.find(p => p.id === patientId);
+          if (patient) {
+            const statuses = ['Waiting', 'Checked-In', 'Completed'];
+            const currentIndex = statuses.indexOf(patient.status);
+            patient.status = statuses[(currentIndex + 1) % statuses.length];
+          }
+        },
+        
+        completeAppointment(appointmentId) {
+          const appointment = this.appointments.find(a => a.id === appointmentId);
+          if (appointment) {
+            appointment.status = 'Completed';
+          }
+        },
+        
+        viewPatientDetails(patientId) {
+          const patient = this.patients.find(p => p.id === patientId);
+          if (patient) {
+            alert(`Patient Details:\n\nName: ${patient.name}\nDOB: ${patient.dob}\nPhone: ${patient.phone}\nLast Visit: ${patient.lastVisit}\nInsurance: ${patient.hasInsurance ? 'Yes' : 'No'}`);
+          }
+        },
+        
+        getTodayPatients() {
+          return this.patients;
+        },
+        
+        getWaitingPatients() {
+          return this.patients.filter(p => p.status === 'Waiting');
+        },
+        
+        getCompletedPatients() {
+          return this.patients.filter(p => p.status === 'Completed');
+        },
+        
+        getRecentPatients() {
+          return this.patients.slice(-5).reverse();
+        },
+        
+        getWeeklyPatients() {
+          return Math.floor(this.patients.length * 0.3);
+        },
+        
+        getMonthlyPatients() {
+          return this.patients.length;
+        },
+        
+        getVisitReasons() {
+          const reasons = {};
+          this.patients.forEach(patient => {
+            reasons[patient.reason] = (reasons[patient.reason] || 0) + 1;
+          });
+          return reasons;
+        },
+        
+        saveData() {
+          localStorage.setItem('clinicPatients', JSON.stringify(this.patients));
+          localStorage.setItem('clinicAppointments', JSON.stringify(this.appointments));
+        },
+        
+        loadData() {
+          const savedPatients = localStorage.getItem('clinicPatients');
+          const savedAppointments = localStorage.getItem('clinicAppointments');
+          
+          if (savedPatients) {
+            this.patients = JSON.parse(savedPatients);
+          } else {
+            // Load default data if no saved data exists
+            this.patients = [
+              {
+                id: 1,
+                name: 'John Smith',
+                dob: '1985-06-15',
+                phone: '555-0123',
+                checkInTime: '09:15 AM',
+                status: 'Waiting',
+                reason: 'General Check-up',
+                lastVisit: '2024-01-15'
+              },
+              {
+                id: 2,
+                name: 'Maria Garcia',
+                dob: '1992-03-22',
+                phone: '555-0124',
+                checkInTime: '09:30 AM',
+                status: 'Checked-In',
+                reason: 'Follow-up',
+                lastVisit: '2024-02-01'
+              },
+              {
+                id: 3,
+                name: 'Robert Johnson',
+                dob: '1978-11-08',
+                phone: '555-0125',
+                checkInTime: '10:00 AM',
+                status: 'Completed',
+                reason: 'Urgent Care',
+                lastVisit: '2024-02-10'
+              }
+            ];
+          }
+          
+          if (savedAppointments) {
+            this.appointments = JSON.parse(savedAppointments);
+          } else {
+            // Load default appointments if no saved data exists
+            this.appointments = [
+              {
+                id: 1,
+                patientName: 'Sarah Williams',
+                date: '2024-02-15',
+                time: '11:00 AM',
+                reason: 'Vaccination',
+                status: 'Scheduled'
+              },
+              {
+                id: 2,
+                patientName: 'Michael Brown',
+                date: '2024-02-15',
+                time: '02:00 PM',
+                reason: 'Lab Work',
+                status: 'Scheduled'
+              }
+            ];
+          }
+        },
+        
+        exportToCSV() {
+          let csv = 'ID,Name,DOB,Phone,Check-in Time,Status,Reason,Last Visit\n';
+          this.patients.forEach(patient => {
+            csv += `${patient.id},"${patient.name}",${patient.dob},${patient.phone || ''},${patient.checkInTime},${patient.status},${patient.reason},${patient.lastVisit || ''}\n`;
+          });
+          
+          const blob = new Blob([csv], { type: 'text/csv' });
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `patients_${new Date().toISOString().split('T')[0]}.csv`;
+          a.click();
+          window.URL.revokeObjectURL(url);
+        },
+        
+        printPatientForm(patientId) {
+          const patient = this.patients.find(p => p.id === patientId);
+          if (!patient) return;
+          
+          const printWindow = window.open('', '_blank');
+          printWindow.document.write(`
+            <html>
+              <head>
+                <title>Patient Check-in Form</title>
+                <style>
+                  body { font-family: Arial, sans-serif; padding: 20px; }
+                  .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
+                  .patient-info { margin-bottom: 20px; }
+                  .field { margin-bottom: 10px; }
+                  .label { font-weight: bold; }
+                </style>
+              </head>
+              <body>
+                <div class="header">
+                  <div style="display: flex; align-items: center; gap: 1rem;">
+  <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative;">
+    <div style="width: 24px; height: 24px; background: #10b981; border-radius: 2px; position: relative;">
+      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 16px; height: 16px; background: white; border-radius: 1px;"></div>
+      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 4px; height: 16px; background: #10b981;"></div>
+      <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 16px; height: 4px; background: #10b981;"></div>
+    </div>
+    <div style="position: absolute; top: 2px; left: 50%; transform: translateX(-50%); width: 20px; height: 10px; background: #fbbf24; border-radius: 10px 10px 0 0;"></div>
+  </div>
+  <h1 style="margin: 0;">Nyagatare Clinic Center</h1>
+</div>
+                  <h2>Patient Check-in Form</h2>
+                </div>
+                <div class="patient-info">
+                  <div class="field"><span class="label">Name:</span> ${patient.name}</div>
+                  <div class="field"><span class="label">Date of Birth:</span> ${patient.dob}</div>
+                  <div class="field"><span class="label">Phone:</span> ${patient.phone || 'N/A'}</div>
+                  <div class="field"><span class="label">Check-in Time:</span> ${patient.checkInTime}</div>
+                  <div class="field"><span class="label">Status:</span> ${patient.status}</div>
+                  <div class="field"><span class="label">Reason for Visit:</span> ${patient.reason}</div>
+                  <div class="field"><span class="label">Last Visit:</span> ${patient.lastVisit || 'First visit'}</div>
+                  <div class="field"><span class="label">Insurance:</span> ${patient.hasInsurance ? 'Yes' : 'No'}</div>
+                  ${patient.notes ? `<div class="field"><span class="label">Notes:</span> ${patient.notes}</div>` : ''}
+                </div>
+                <div style="margin-top: 50px;">
+                  <p>_____________________________</p>
+                  <p>Staff Signature</p>
+                </div>
+              </body>
+            </html>
+          `);
+          printWindow.document.close();
+          printWindow.print();
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
