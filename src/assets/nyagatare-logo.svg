@@ -1,0 +1,19 @@
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Nyagatare Urban Clinic logo">
+  <defs>
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2f7fd6" />
+      <stop offset="100%" stop-color="#0d3d84" />
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="32" fill="transparent" />
+  <path d="M128 24a100 100 0 0 1 96 72" fill="none" stroke="#facc15" stroke-width="16" stroke-linecap="round" />
+  <path d="M128 24a100 100 0 0 0-96 72" fill="none" stroke="#facc15" stroke-width="16" stroke-linecap="round" />
+  <rect x="96" y="80" width="64" height="96" rx="14" fill="url(#greenGrad)" />
+  <rect x="80" y="104" width="96" height="64" rx="14" fill="url(#greenGrad)" />
+  <path d="M42 170c14-30 50-56 86-56s72 26 86 56c0 0-16 38-38 46-18 7-42 5-60-4-18 9-42 11-60 4-22-8-38-46-38-46Z" fill="url(#blueGrad)" />
+  <path d="M214 170c-14-30-50-56-86-56s-72 26-86 56c0 0 16 38 38 46 18 7 42 5 60-4 18 9 42 11 60 4 22-8 38-46 38-46Z" fill="url(#blueGrad)" opacity="0.85" />
+</svg>
