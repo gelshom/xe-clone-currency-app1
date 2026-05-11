@@ -2,7 +2,13 @@
   <div class="app-container">
     <!-- Navigation Bar -->
     <nav class="navbar">
-      <h1>🏥 Rural Health Clinic</h1>
+      <a class="brand" href="#">
+        <img src="./assets/nyagatare-logo.svg" alt="Nyagatare Urban Clinic logo" class="brand-logo" />
+        <div>
+          <h1>Nyagatare Urban Clinic</h1>
+          <p>Patient Check-in System</p>
+        </div>
+      </a>
       <div class="status-indicator">
         <div class="status-dot"></div>
         <span>Offline Mode</span>
