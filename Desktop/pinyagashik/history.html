@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔞Gelshom's project🔞</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo-container">
+                <img src="assets/imaje3.png" alt="Currency Exchange Logo" class="project-logo">
+                <div class="logo-text-overlay"></div>
+                <h1><b>MUBUGA TSS CURRENCY EXCHANGE</b></h1>
+            </div>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="converter.html">Converter</a></li>
+                <li><a href="details.html">Details</a></li>
+                <li><a href="history.html" class="active">History</a></li>
+                                <li><a href="settings.html">Settings</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main>
+        <div class="container">
+            <h2>Conversion History</h2>
+            <p>Track your recent currency conversions.</p>
+            
+            <div class="history-controls">
+                <button onclick="clearHistory()">Clear History</button>
+                <button onclick="exportHistory()">Export History</button>
+                <select id="filter-currency" onchange="filterHistory()">
+                    <option value="all">All Currencies</option>
+                    <!-- Major International Currencies -->
+                    <option value="USD">USD - US Dollar</option>
+                    <option value="AUD">AUD - Australian Dollar</option>
+                    <option value="GBP">GBP - British Pound</option>
+                    
+                    <!-- African Currencies -->
+                    <option value="RWF">RWF - Rwandan Franc</option>
+                    <option value="UGX">UGX - Ugandan Shilling</option>
+                    <option value="BIF">BIF - Burundian Franc</option>
+                    <option value="KES">KES - Kenyan Shilling</option>
+                    <option value="TZS">TZS - Tanzanian Shilling</option>
+                    <option value="CDF">CDF - Congolese Franc</option>
+                    
+                    <!-- Additional Currencies -->
+                    <option value="EUR">EUR - Euro</option>
+                    <option value="JPY">JPY - Japanese Yen</option>
+                </select>
+            </div>
+            <p>this codes</p>
+            
+            <div class="history-section">
+                <div id="history-list">
+                    <div class="history-item">
+                        <div class="history-header">
+                            <span class="date">2024-04-27 14:30</span>
+                            <span class="status completed">Completed</span>
+                        </div>
+                        <div class="conversion-details">
+                            <div class="from-amount">
+                                <span class="amount">100.00</span>
+                                <span class="currency">USD</span>
+                            </div>
+                            <div class="arrow">→</div>
+                            <div class="to-amount">
+                                <span class="amount">85.23</span>
+                                <span class="currency">EUR</span>
+                            </div>
+                        </div>
+                        <div class="exchange-info">
+                            <span class="rate">Rate: 1 USD = 0.8523 EUR</span>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-header">
+                            <span class="date">2024-04-27 13:15</span>
+                            <span class="status completed">Completed</span>
+                        </div>
+                        <div class="conversion-details">
+                            <div class="from-amount">
+                                <span class="amount">50.00</span>
+                                <span class="currency">GBP</span>
+                            </div>
+                            <div class="arrow">→</div>
+                            <div class="to-amount">
+                                <span class="amount">68.12</span>
+                                <span class="currency">USD</span>
+                            </div>
+                        </div>
+                        <div class="exchange-info">
+                            <span class="rate">Rate: 1 GBP = 1.3624 USD</span>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-header">
+                            <span class="date">2024-04-27 11:45</span>
+                            <span class="status completed">Completed</span>
+                        </div>
+                        <div class="conversion-details">
+                            <div class="from-amount">
+                                <span class="amount">1000.00</span>
+                                <span class="currency">JPY</span>
+                            </div>
+                            <div class="arrow">→</div>
+                            <div class="to-amount">
+                                <span class="amount">9.05</span>
+                                <span class="currency">USD</span>
+                            </div>
+                        </div>
+                        <div class="exchange-info">
+                            <span class="rate">Rate: 1 USD = 110.45 JPY</span>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-header">
+                            <span class="date">2024-04-26 16:20</span>
+                            <span class="status completed">Completed</span>
+                        </div>
+                        <div class="conversion-details">
+                            <div class="from-amount">
+                                <span class="amount">200.00</span>
+                                <span class="currency">EUR</span>
+                            </div>
+                            <div class="arrow">→</div>
+                            <div class="to-amount">
+                                <span class="amount">172.84</span>
+                                <span class="currency">USD</span>
+                            </div>
+                        </div>
+                        <div class="exchange-info">
+                            <span class="rate">Rate: 1 EUR = 0.8642 USD</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="history-stats">
+                    <h3>Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h4>Total Conversions</h4>
+                            <p id="total-conversions">4</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Most Used Currency</h4>
+                            <p id="most-used">USD</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Average Amount</h4>
+                            <p id="avg-amount">$337.50</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4>This Month</h4>
+                            <p id="month-conversions">4</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <p>&copy; 2026 Gelshom currency's exchange welcome</p>
+    </footer>
+    
+    <script src="script.js"></script>
+</body>
+</html>

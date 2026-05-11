@@ -1,0 +1,1 @@
+This is a multi-page currency exchange web application inspired by XE.com. It allows users to convert currencies, view exchange details, track history, and customize settings. The system was designed using Figma and developed with HTML, CSS, and JavaScript.
