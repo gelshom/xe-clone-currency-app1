@@ -140,6 +140,57 @@ nav h1 {
     letter-spacing: 0.5px;
 }
 
+/* Navigation Button Styles */
+.nav-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 80px;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 0.85rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.nav-btn.active {
+    background: #b22222;
+    border-color: #b22222;
+    box-shadow: 0 2px 8px rgba(178, 34, 34, 0.4);
+}
+
+.nav-icon {
+    font-size: 1.2rem;
+    margin-bottom: 0.25rem;
+}
+
+.nav-text {
+    font-weight: 500;
+    font-size: 0.75rem;
+}
+
+/* Old nav styles for compatibility */
 nav ul {
     list-style: none;
     display: flex;
@@ -1075,6 +1126,23 @@ body.dark-mode .date {
 
 body.dark-mode .amount {
     color: #ffffff;
+}
+
+/* Dark mode navigation buttons */
+body.dark-mode .nav-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+body.dark-mode .nav-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+body.dark-mode .nav-btn.active {
+    background: #b22222;
+    border-color: #b22222;
 }
 
 body.dark-mode .currency {
